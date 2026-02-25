@@ -1,0 +1,147 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String
+  age           Int
+  bio           String?
+  gender        String
+  interestedIn  String[]
+  location      Json?     // { lat: number, lng: number, city: string }
+  images        String[]
+  verified      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  profile       Profile?
+  sentSwipes    Swipe[]   @relation("SwipedBy")
+  receivedSwipes Swipe[]  @relation("SwipedOn")
+  sentMessages  Message[] @relation("Sender")
+  receivedMessages Message[] @relation("Receiver")
+  matches       Match[]   @relation("User1")
+  matches2      Match[]   @relation("User2")
+  preferences   Preferences?
+  passwordResetTokens PasswordResetToken[]
+  notificationTokens NotificationToken[]
+
+  @@map("users")
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  height      Int?
+  education   String?
+  occupation  String?
+  interests   String[]
+  lookingFor  String[]
+  dealBreakers String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("profiles")
+}
+
+model Preferences {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  minAge      Int      @default(18)
+  maxAge      Int      @default(100)
+  maxDistance Int      @default(50) // in km
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("preferences")
+}
+
+model Swipe {
+  id          String   @id @default(cuid())
+  swipedBy    String
+  swipedOn    String
+  action      String   // "like" or "pass"
+  createdAt   DateTime @default(now())
+
+  swipedByUser User    @relation("SwipedBy", fields: [swipedBy], references: [id], onDelete: Cascade)
+  swipedOnUser User    @relation("SwipedOn", fields: [swipedOn], references: [id], onDelete: Cascade)
+
+  @@unique([swipedBy, swipedOn])
+  @@map("swipes")
+}
+
+model Match {
+  id          String   @id @default(cuid())
+  user1Id     String
+  user2Id     String
+  user1       User     @relation("User1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2       User     @relation("User2", fields: [user2Id], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  lastMessageAt DateTime?
+
+  messages    Message[]
+
+  @@unique([user1Id, user2Id])
+  @@map("matches")
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  matchId     String
+  senderId    String
+  receiverId  String
+  content     String
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  match       Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  sender      User     @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver    User     @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([matchId])
+  @@index([senderId, receiverId])
+  @@map("messages")
+}
+
+model PasswordResetToken {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash   String   @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model NotificationToken {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform    String
+  token       String   @unique
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, enabled])
+  @@map("notification_tokens")
+}
+
+

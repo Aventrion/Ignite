@@ -1,0 +1,238 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 214, 219, 220;
+  --background-end-rgb: 255, 255, 255;
+  --input-text-color: #111827;
+  --input-placeholder-color: #9ca3af;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 0, 0, 0;
+    --background-end-rgb: 0, 0, 0;
+  }
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: #fafafa;
+}
+
+/* CRITICAL: Force all inputs to have visible dark text and CURSOR - highest priority */
+input,
+textarea,
+select,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+input[type="search"] {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  caret-color: #000000 !important;
+  /* Force override any inherited color */
+  color: rgb(0, 0, 0) !important;
+}
+
+/* CRITICAL: Ensure cursor is ALWAYS visible */
+input:focus,
+textarea:focus,
+input[type="email"]:focus,
+input[type="text"]:focus,
+input[type="password"]:focus {
+  caret-color: #000000 !important;
+  outline: none !important;
+}
+
+/* Force cursor visibility even when not focused */
+input,
+textarea {
+  caret-color: #000000 !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Mobile optimizations for responsive web */
+@media (max-width: 768px) {
+  body {
+    font-size: 16px;
+  }
+  
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Input text visibility fixes - PURE BLACK for maximum visibility */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+input[type="search"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+textarea,
+input {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  caret-color: #000000 !important;
+  /* Firefox specific */
+  -moz-text-fill-color: #000000 !important;
+}
+
+/* Force text visible class - PURE BLACK */
+.force-text-visible,
+input.force-text-visible,
+input[data-input-text="visible"],
+input[data-input-text="visible"]:focus,
+input[data-input-text="visible"]:active {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  caret-color: #000000 !important;
+}
+
+/* Firefox specific fixes - PURE BLACK */
+@-moz-document url-prefix() {
+  input,
+  textarea {
+    color: #000000 !important;
+  }
+  
+  input[type="email"],
+  input[type="text"],
+  input[type="password"],
+  input[data-input-text="visible"] {
+    color: #000000 !important;
+  }
+  
+  .force-text-visible {
+    color: #000000 !important;
+  }
+}
+
+/* Ensure no color inheritance - PURE BLACK */
+form input[type="email"],
+form input[type="text"],
+form input[type="password"],
+form textarea,
+div input[type="email"],
+div input[type="text"],
+div input[type="password"],
+div textarea,
+body input[type="email"],
+body input[type="text"],
+body input[type="password"],
+body textarea,
+html body form input[type="email"],
+html body form input[type="text"],
+html body form input[type="password"] {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  caret-color: #000000 !important;
+  color: rgb(0, 0, 0) !important;
+}
+
+input[type="text"]::placeholder,
+input[type="email"]::placeholder,
+input[type="password"]::placeholder,
+input[type="number"]::placeholder,
+input[type="tel"]::placeholder,
+input[type="url"]::placeholder,
+input[type="search"]::placeholder,
+textarea::placeholder {
+  color: #9ca3af !important; /* text-gray-400 */
+  -webkit-text-fill-color: #9ca3af !important;
+}
+
+/* Fix browser autofill styles - PURE BLACK */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+input:-webkit-autofill::first-line {
+  -webkit-text-fill-color: #000000 !important;
+  color: #000000 !important;
+  -webkit-box-shadow: 0 0 0px 1000px white inset !important;
+  box-shadow: 0 0 0px 1000px white inset !important;
+  background-color: white !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Safe area insets for mobile devices */
+.safe-area-inset-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Focus visible improvements */
+*:focus-visible {
+  outline: 2px solid rgb(239 68 68);
+  outline-offset: 2px;
+}
+
+/* Line clamp utility */
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Touch action improvements for mobile */
+.touch-none {
+  touch-action: none;
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
